@@ -24,7 +24,7 @@ export default function RequisicaoMateriais() {
   const [showSuccess, setShowSuccess] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // ⚠️ URL PEGA DO SEU LOG DE ERRO (Certifique-se que implantou como 'Qualquer Pessoa')
+  // ⚠️ URL do seu Script
   const API_URL = "https://script.google.com/macros/s/AKfycbylw65BR13MhdngkfZgC06aZDnayKf2KL70ui5RQ4Axft5NK4hizXsHcSN-BnIg6FaV/exec";
 
   // --- DADOS DOS ITENS ---
@@ -87,7 +87,7 @@ export default function RequisicaoMateriais() {
     }));
   };
 
-  // --- ENVIO DO FORMULÁRIO (CORREÇÃO DE CORS APLICADA) ---
+  // --- ENVIO DO FORMULÁRIO ---
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
@@ -119,24 +119,22 @@ export default function RequisicaoMateriais() {
 
     console.log("Tentando enviar para:", API_URL);
 
-    // FETCH COM HEADER TEXT/PLAIN
-    // Isso evita o erro "No Access-Control-Allow-Origin" na maioria dos navegadores
     fetch(API_URL, {
       method: "POST",
+      // Adicionado 'no-cors' para garantir compatibilidade com o script backend novo
+      mode: "no-cors", 
       headers: {
-        // O TRUQUE: Enviar como texto simples engana o navegador para não fazer checagem rigorosa
-        "Content-Type": "text/plain;charset=utf-8",
+        "Content-Type": "application/json",
       },
       body: JSON.stringify(payload),
     })
-      .then((response) => {
-        // O Google pode retornar um redirecionamento opaco.
-        // Se a promessa resolveu, significa que o dado saiu do navegador.
-        console.log("Resposta recebida com sucesso");
+      .then(() => { 
+        // --- CORREÇÃO AQUI: Removido o argumento (response) pois não era usado ---
+        
+        console.log("Resposta recebida (modo opaco)");
         setShowSuccess(true);
         setIsSubmitting(false);
 
-        // Limpa e recarrega após 2.5s
         setTimeout(() => {
           setShowSuccess(false);
           window.location.reload();
@@ -144,16 +142,7 @@ export default function RequisicaoMateriais() {
       })
       .catch((error) => {
         console.error("Erro no envio:", error);
-        
-        // CORREÇÃO DE ERRO FALSO:
-        // As vezes o Google salva o dado mas o navegador acusa erro de CORS no redirecionamento.
-        // Se quiser assumir sucesso mesmo com erro, descomente as linhas abaixo:
-        /*
-        setShowSuccess(true);
-        setTimeout(() => window.location.reload(), 2500);
-        */
-       
-        alert("Houve um erro técnico. Verifique se o Script foi implantado como 'Qualquer pessoa'.");
+        alert("Houve um erro técnico. Verifique sua conexão.");
         setIsSubmitting(false);
       });
   };
@@ -172,7 +161,7 @@ export default function RequisicaoMateriais() {
               </svg>
             </div>
             <h2 className="text-2xl font-bold text-gray-900 mb-2">Pedido Enviado!</h2>
-            <p className="text-gray-500">Seus itens foram solicitados com sucesso.</p>
+            <p className="text-gray-500">Seus itens foram solicitados com sucesso e aguardam aprovação.</p>
           </div>
         </div>
       )}
